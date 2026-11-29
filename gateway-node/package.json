@@ -1,0 +1,24 @@
+{
+  "name": "wellhead-gateway",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Event ingress and KPI gateway in front of the warehouse and the Java forecast service",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "start": "node dist/src/server.js",
+    "dev": "node --watch dist/src/server.js"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/pg": "^8.11.10",
+    "typescript": "^5.6.3"
+  }
+}

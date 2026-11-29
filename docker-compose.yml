@@ -1,0 +1,43 @@
+name: wellhead-gateway
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wellstream
+      POSTGRES_PASSWORD: wellstream
+      POSTGRES_DB: wellstream
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wellstream -d wellstream"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  forecast:
+    build: ./forecast-java
+    environment:
+      PORT: "8081"
+      DATABASE_URL: "postgresql://wellstream:wellstream@postgres:5432/wellstream"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8081:8081"
+
+  gateway:
+    build: ./gateway-node
+    environment:
+      DATABASE_URL: "postgresql://wellstream:wellstream@postgres:5432/wellstream"
+      FORECAST_URL: "http://forecast:8081"
+      PORT: "3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      forecast:
+        condition: service_started
+    ports:
+      - "3000:3000"
